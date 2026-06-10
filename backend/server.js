@@ -23,10 +23,7 @@ app.use(
 // BANCO DE DADOS
 // =========================
 
-const DB_FILE = path.join(
-    __dirname,
-    "db.json"
-);
+const DB_FILE = path.join(__dirname, "db.json");
 
 function readDB() {
 
@@ -60,21 +57,14 @@ function readDB() {
 
         fs.writeFileSync(
             DB_FILE,
-            JSON.stringify(
-                initialData,
-                null,
-                2
-            )
+            JSON.stringify(initialData, null, 2)
         );
 
         return initialData;
     }
 
     return JSON.parse(
-        fs.readFileSync(
-            DB_FILE,
-            "utf8"
-        )
+        fs.readFileSync(DB_FILE, "utf8")
     );
 }
 
@@ -82,11 +72,7 @@ function writeDB(data) {
 
     fs.writeFileSync(
         DB_FILE,
-        JSON.stringify(
-            data,
-            null,
-            2
-        )
+        JSON.stringify(data, null, 2)
     );
 
 }
@@ -100,20 +86,15 @@ app.post("/login", (req, res) => {
     const db = readDB();
 
     const user = db.usuarios.find(
-
         u =>
-
             u.usuario === req.body.usuario &&
             u.senha === req.body.senha
-
     );
 
     if (!user) {
 
         return res.status(401).json({
-
             erro: "Usuário ou senha inválidos"
-
         });
 
     }
@@ -133,23 +114,15 @@ app.post("/atendimento", (req, res) => {
     const paciente = {
 
         id: Date.now(),
-
         nome: req.body.nome,
-
         cpf: req.body.cpf,
-
         tipo: req.body.tipo,
-
         status: "triagem",
-
-        createdAt:
-            new Date().toISOString()
+        createdAt: new Date().toISOString()
 
     };
 
-    db.pacientes.push(
-        paciente
-    );
+    db.pacientes.push(paciente);
 
     writeDB(db);
 
@@ -165,59 +138,29 @@ app.post("/triagem", (req, res) => {
 
     const db = readDB();
 
-    let risco =
-        req.body.risco || "verde";
+    let risco = req.body.risco || "verde";
 
-    if (
-        Number(
-            req.body.temperatura
-        ) > 39
-    ) {
-
+    if (Number(req.body.temperatura) > 39) {
         risco = "vermelho";
-
-    }
-
-    else if (
-        Number(
-            req.body.temperatura
-        ) >= 38
-    ) {
-
+    } else if (Number(req.body.temperatura) >= 38) {
         risco = "amarelo";
-
     }
 
     const triagem = {
 
         id: Date.now(),
-
         nome: req.body.nome,
-
         sintoma: req.body.sintoma,
-
-        temperatura:
-            req.body.temperatura,
-
-        alergia:
-            req.body.alergia,
-
-        observacao:
-            req.body.observacao,
-
+        temperatura: req.body.temperatura,
+        alergia: req.body.alergia,
+        observacao: req.body.observacao,
         risco,
-
-        status:
-            "aguardando_medico",
-
-        createdAt:
-            new Date().toISOString()
+        status: "aguardando_medico",
+        createdAt: new Date().toISOString()
 
     };
 
-    db.triagens.push(
-        triagem
-    );
+    db.triagens.push(triagem);
 
     writeDB(db);
 
@@ -233,9 +176,7 @@ app.get("/triagens", (req, res) => {
 
     const db = readDB();
 
-    res.json(
-        db.triagens
-    );
+    res.json(db.triagens);
 
 });
 
@@ -250,27 +191,15 @@ app.post("/consulta", (req, res) => {
     const consulta = {
 
         id: Date.now(),
-
-        paciente:
-            req.body.paciente,
-
-        diagnostico:
-            req.body.diagnostico,
-
-        medicacao:
-            req.body.medicacao,
-
-        obs:
-            req.body.obs,
-
-        createdAt:
-            new Date().toISOString()
+        paciente: req.body.paciente,
+        diagnostico: req.body.diagnostico,
+        medicacao: req.body.medicacao,
+        obs: req.body.obs,
+        createdAt: new Date().toISOString()
 
     };
 
-    db.consultas.push(
-        consulta
-    );
+    db.consultas.push(consulta);
 
     writeDB(db);
 
@@ -286,9 +215,7 @@ app.get("/medicacoes", (req, res) => {
 
     const db = readDB();
 
-    res.json(
-        db.consultas
-    );
+    res.json(db.consultas);
 
 });
 
@@ -301,9 +228,7 @@ app.get("/api/status", (req, res) => {
     res.json({
 
         status: "online",
-
-        mensagem:
-            "Servidor funcionando"
+        mensagem: "Servidor funcionando"
 
     });
 
@@ -316,43 +241,32 @@ app.get("/api/status", (req, res) => {
 app.get("/", (req, res) => {
 
     res.sendFile(
-
         path.join(
             __dirname,
             "../frontend/index.html"
         )
-
     );
 
 });
 
 // =========================
-// INICIAR SERVIDOR
+// EXPORTAÇÃO VERCEL
 // =========================
 
-const PORT =
-    process.env.PORT || 3000;
+module.exports = app;
 
-app.listen(
-    PORT,
-    "0.0.0.0",
-    () => {
+// =========================
+// EXECUÇÃO LOCAL
+// =========================
 
-        console.log(
-            "================================="
-        );
+if (require.main === module) {
 
-        console.log(
-            "Hospital Pro iniciado"
-        );
+    const PORT = process.env.PORT || 3000;
 
-        console.log(
-            `http://localhost:${PORT}`
-        );
+    app.listen(PORT, () => {
 
-        console.log(
-            "================================="
-        );
+        console.log(`Servidor rodando na porta ${PORT}`);
 
-    }
-);
+    });
+
+}
