@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Médico</title>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Painel Médico</h2>
+
+    <div id="triagens"></div>
+
+    <hr>
+
+    <h3>Consulta</h3>
+
+    <input id="paciente" placeholder="Paciente">
+
+    <input id="diagnostico" placeholder="Diagnóstico">
+
+    <input id="medicacao" placeholder="Medicação">
+
+    <textarea
+        id="obs"
+        placeholder="Observações"
+    ></textarea>
+
+    <button onclick="salvar()">
+        Salvar
+    </button>
+
+</div>
+
+<script>
+
+function carregar() {
+
+    fetch("/triagens")
+
+    .then(r => r.json())
+
+    .then(data => {
+
+        const div =
+            document.getElementById("triagens");
+
+        div.innerHTML = "";
+
+        data.forEach(t => {
+
+            div.innerHTML += `
+                <div class="card">
+
+                    <h3>${t.nome}</h3>
+
+                    <p>
+                        <b>Sintoma:</b>
+                        ${t.sintoma || ""}
+                    </p>
+
+                    <p>
+                        <b>Temperatura:</b>
+                        ${t.temperatura || t.temp} °C
+                    </p>
+
+                    <p>
+                        <span class="${t.risco}">
+                            ${t.risco}
+                        </span>
+                    </p>
+
+                    <p>
+                        <b>Alergia:</b>
+                        ${t.alergia || "Nenhuma"}
+                    </p>
+
+                    <p>
+                        <b>Observação:</b>
+                        ${t.observacao || "Nenhuma"}
+                    </p>
+
+                    <button
+                    onclick='selecionar("${t.nome}","${t.alergia}")'>
+                        Atender
+                    </button>
+
+                </div>
+            `;
+
+        });
+
+    });
+
+}
+
+function selecionar(nome, alergia) {
+
+    document.getElementById("paciente").value =
+        nome;
+
+    if (
+        alergia &&
+        alergia !== "Nenhuma"
+    ) {
+
+        alert(
+            "Paciente possui alergia!"
+        );
+
+    }
+
+}
+
+function salvar() {
+
+    fetch("/consulta", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+            paciente:
+                document.getElementById("paciente").value,
+
+            diagnostico:
+                document.getElementById("diagnostico").value,
+
+            medicacao:
+                document.getElementById("medicacao").value,
+
+            obs:
+                document.getElementById("obs").value
+
+        })
+
+    });
+
+    alert("Consulta salva");
+
+}
+
+carregar();
+
+</script>
+
+</body>
+</html>

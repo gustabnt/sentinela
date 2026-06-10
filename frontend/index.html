@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Hospitalar</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Sistema Hospitalar</h2>
+
+    <input
+        id="usuario"
+        placeholder="Usuário"
+    >
+
+    <input
+        id="senha"
+        type="password"
+        placeholder="Senha"
+    >
+
+    <button onclick="login()">
+        Entrar
+    </button>
+
+</div>
+
+<script>
+
+async function login() {
+
+    const usuario =
+        document.getElementById("usuario").value;
+
+    const senha =
+        document.getElementById("senha").value;
+
+    try {
+
+        const resposta = await fetch("/login", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                usuario,
+                senha
+            })
+
+        });
+
+        const data = await resposta.json();
+
+        if (!resposta.ok) {
+            alert(data.erro || "Login inválido");
+            return;
+        }
+
+        if (data.tipo === "triagem") {
+            location.href = "/triagem.html";
+        }
+
+        if (data.tipo === "medico") {
+            location.href = "/medico.html";
+        }
+
+        if (data.tipo === "atendimento") {
+            location.href = "/atendimento.html";
+        }
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        alert("Erro ao conectar ao servidor.");
+
+    }
+}
+
+</script>
+
+</body>
+</html>
